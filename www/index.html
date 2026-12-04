@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WorldEdit Araç Kutusu 3</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%2790%27 font-size=%2790%27%3E🧱%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f4f1;--fg:#1d1d1b;--card:#fff;--bd:#d6d6d0;--ac:#2f7d4f;--sky:#cfe8f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#ececea;--card:#222427;--bd:#3a3d41;--ac:#5fbf86;--sky:#1d2a35}}
+:root[data-theme="dark"]{--bg:#17181a;--fg:#ececea;--card:#222427;--bd:#3a3d41;--ac:#5fbf86;--sky:#1d2a35}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;padding:10px}
+h1{font-size:18px;margin:0 0 6px}h2{font-size:15px;margin:12px 0 6px}
+#cv{width:100%;height:46vh;min-height:260px;background:var(--sky);border:1px solid var(--bd);border-radius:8px;touch-action:none;display:block}
+#tabs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+button,label.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+#tabs button.off{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+input,select,textarea{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:5px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--bd);padding:3px}
+.box{overflow-x:auto;max-height:260px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+.ch{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px;margin:8px 0}
+.ch textarea{width:100%;height:60px;box-sizing:border-box;font:11px monospace}
+.sp{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.m{font-size:12px;opacity:.8}
+</style></head><body>
+<h1>WorldEdit Araç Kutusu 3</h1>
+<canvas id="cv"></canvas><div id="st" class="m"></div>
+<div class="row"><button id="vr">Görünümü sıfırla</button><span class="m">1 parmak: döndür · 2 parmak: yakınlaştır + kaydır · masaüstü: sağ tık/Shift = kaydır</span></div>
+<div id="tabs"><button data-t="tb">Bloklar</button><button data-t="tp" class="off">2D Pixel</button><button data-t="ts" class="off">3D Yapı / Model</button><button data-t="tc" class="off">Şekiller</button></div>
+
+<section id="tb">
+<div class="row"><input id="bn" placeholder="blok adı (örn. concrete_pink)"><input id="bc" type="color" value="#808080"><button id="ba">Ekle / Güncelle</button></div>
+<div class="m">Kayıtlar bu tarayıcıda saklanır. Eklediğin blok listenin en üstüne gelir ve aktif olur. Silme sadece senin tıklamanla olur. "Aktif" kapalı bloklar 2D'de kullanılmaz.</div>
+<div class="box"><table id="bt"></table></div>
+<div class="row"><button id="bs">Eksik varsayılanları ekle</button><button id="be">Dışa aktar</button><button id="bi">İçe aktar (ekler)</button></div>
+<textarea id="bx" style="width:100%;height:60px;box-sizing:border-box" placeholder="Dışa aktarılan JSON burada görünür; içe aktarmak için yapıştır"></textarea>
+</section>
+
+<section id="tp" hidden>
+<div class="row"><label class="b">Resim seç<input id="pf" type="file" accept="image/*" hidden></label>
+<select id="pr"><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select>
+<select id="pd"><option value="w">Duvar (dikey)</option><option value="f">Zemin (yatay)</option></select>
+<button id="pg">Üret</button></div>
+<div class="m">Çözünürlük, resmin uzun kenarının blok sayısıdır. Renkler Bloklar sekmesindeki aktif bloklara eşlenir.</div>
+</section>
+
+<section id="ts" hidden>
+<div class="row"><label class="b">Dosya seç (.nbt .schem .litematic .vox .obj)<input id="nf" type="file" hidden></label><input id="ms" type="number" value="64" min="8" max="256" style="width:70px" title="OBJ uzun kenar (blok)"><button id="ng">Üret</button><button id="na">Hepsini otomatik yap</button><label><input type="checkbox" id="nfull" checked> Özel blok yoksa tam blok koy</label></div>
+<div class="m">Kutudaki sayı sadece .obj için: modelin uzun kenarı kaç blok olsun. .obj yüzey olarak (içi boş) çevrilir, malzemelerine blok seçebilirsin. .vox renkleri en yakın bloğa eşlenir.</div>
+<div class="m">Her blok için "Otomatik" kayıtlı bloklarından rengi en yakın olanı seçer. İstersen listeden başka blok seç ya da "Atla" de. Seçimlerin kaydedilir. Merdiven ve slab için Bloklar sekmesinde stair_ / slab_ ile başlayan kayıt gerekir.</div>
+<div class="box"><table id="nt"></table></div><datalist id="dl"></datalist>
+</section>
+
+<section id="tc" hidden>
+<div class="row"><select id="cs"><option value="cyl">cyl (dolu silindir)</option><option value="hcyl">hcyl (boş silindir)</option><option value="spr">spr (dolu küre)</option><option value="hspr">hspr (boş küre)</option><option value="do">do (dolu kubbe)</option><option value="hdo">hdo (boş kubbe)</option></select>
+<select id="ca"><option>y</option><option>x</option><option>z</option></select>
+<input id="ch" type="number" value="1" min="1" style="width:60px" title="yükseklik (sadece cyl/hcyl)">
+<input id="cr" type="number" value="10" min="1" style="width:60px" title="yarıçap">
+<input id="cb" list="dl" value="stone" placeholder="blok"></div>
+<div class="row">Konum x,y,z: <input id="cx" type="number" value="0" style="width:60px"><input id="cy" type="number" value="0" style="width:60px"><input id="cz" type="number" value="0" style="width:60px"><button id="cadd">Ekle</button><button id="cgen">Üret</button><button id="cclr">Temizle</button></div>
+<div class="m">Eksen ve yükseklik sadece cyl/hcyl içindir. Sayı yarıçaptır. Sınırlar: cyl/hcyl 70, spr/hspr 10, do/hdo 20. Konum, /1 noktasına göre kaydırmadır. Önizleme yaklaşıktır.</div>
+<div id="cl" class="ch"></div>
+</section>
+
+<h2>Parçalar</h2><div class="row"><button id="pdf">Hepsini PDF indir</button><button id="txt">Hepsini .txt indir</button></div><div id="out"></div>
+<script src="three.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+/*CORE*/
+const K=(x,y,z)=>x+','+y+','+z,UK=k=>k.split(',').map(Number);
+const DR=[[0,1],[1,0],[0,-1],[-1,0]],RI={20:0,23:1,22:2,21:3};
+function boxOf(x,y,z,n,p){const c=colOf(n),cx=x+.5,cz=z+.5;
+if(n.startsWith('stair_')){const inv=p>=20,[dx,dz]=DR[inv?RI[p]:p];return[[cx,y+(inv?.75:.25),cz,1,.5,1,c],[cx+dx*.25,y+(inv?.25:.75),cz+dz*.25,dx?.5:1,.5,dz?.5:1,c]]}
+if(n.startsWith('slab_'))return[[cx,y+(p>=20?.75:.25),cz,1,.5,1,c]];
+if(n.includes('ladder')){const[dx,dz]={2:[1,0],3:[-1,0],4:[0,1],5:[0,-1]}[p]||[0,1];return[[cx+dx*.45,y+.5,cz+dz*.45,dx?.1:.9,1,dz?.1:.9,c]]}
+return[[cx,y+.45,cz,.9,.9,.9,c]]}
+function cubes(C){const vis=new Set(),it=[],ks=[...C.keys()].map(UK).sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[0]-b[0]);
+const ok=(x,y,z,n)=>C.get(K(x,y,z))===n&&!vis.has(K(x,y,z));
+for(const[x,y,z]of ks){if(vis.has(K(x,y,z)))continue;const n=C.get(K(x,y,z));let w=1,d=1,h=1;
+while(ok(x+w,y,z,n))w++;if(w%2==0)w--;
+const row=()=>{for(let i=0;i<w;i++)if(!ok(x+i,y,z+d,n))return 0;return 1};while(row())d++;if(d%2==0)d--;
+const lay=()=>{for(let i=0;i<w;i++)for(let j=0;j<d;j++)if(!ok(x+i,y+h,z+j,n))return 0;return 1};while(lay())h++;
+for(let i=0;i<w;i++)for(let j=0;j<d;j++)for(let k=0;k<h;k++)vis.add(K(x+i,y+k,z+j));
+it.push({t:[x+((w-1)>>1),y,z+((d-1)>>1)],ls:[w==1&&h==1&&d==1?`/s ${n}`:`/cube ${w} ${h} ${d} ${n}`],bs:[[x+w/2,y+h/2,z+d/2,w,h,d,colOf(n)]]})}return it}
+function specials(SP){const sv=new Set(),it=[],ks=[...SP.keys()].map(UK).sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[0]-b[0]);
+const eq=(a,b)=>b&&a[0]==b[0]&&a[1]==b[1];
+for(const[x,y,z]of ks){if(sv.has(K(x,y,z)))continue;const v=SP.get(K(x,y,z));let best=['x',1,1,0,0];
+for(const[ax,a,b,c]of[['x',1,0,0],['y',0,1,0],['z',0,0,1]]){let L=1;while(eq(v,SP.get(K(x+a*L,y+b*L,z+c*L)))&&!sv.has(K(x+a*L,y+b*L,z+c*L)))L++;if(L>best[1])best=[ax,L,a,b,c]}
+const[ax,L,a,b,c]=best,bs=[];for(let i=0;i<L;i++){sv.add(K(x+a*i,y+b*i,z+c*i));bs.push(...boxOf(x+a*i,y+b*i,z+c*i,v[0],v[1]))}
+it.push({t:[x,y,z],ls:[`/s ${v[0]}`].concat(v[1]?[`/param2 ${v[1]}`]:[],L>1?[`/stk ${ax} ${L-1}`]:[]),bs})}return it}
+function chunk(it){const sh=(a,b)=>[0,1,2].filter(i=>a[i]!=b[i]).map(i=>`/shift ${'xyz'[i]} ${b[i]-a[i]}`),ln=l=>l.reduce((s,x)=>s+x.length+1,0);
+const ch=[];let pos=[0,0,0],cur=['/1','/2'],cl=ln(cur);
+for(const{t,ls}of it){let g=sh(pos,t).concat(ls);if(cl+ln(g)>10000){ch.push(cur.join('\n')+'\n');cur=['/1','/2'].concat(sh([0,0,0],pos));cl=ln(cur);g=sh(pos,t).concat(ls)}cur.push(...g);cl+=ln(g);pos=t}
+ch.push(cur.join('\n')+'\n');return ch}
+/*ENDCORE*/
+const FD={south:0,west:1,north:2,east:3},INV={0:20,1:23,2:22,3:21},LAD={north:4,south:5,east:2,west:3},CHF={north:0,east:1,south:2,west:3};
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SEED="concrete_white:d9dcdc concrete_grey:7f8283 concrete_dark_grey:3d4044 concrete_black:161619 concrete_red:a02722 concrete_orange:e06100 concrete_yellow:f1af15 concrete_green:5e7c16 concrete_dark_green:495b24 concrete_cyan:157788 concrete_blue:2c2e8f concrete_violet:64209c concrete_magenta:a9309f concrete_pink:d5658f concrete_brown:603c20 stone:7d7d7d stonebrick:767676 cobble:838383 amethyst_block:9b6fc4 calcite_block:e0e0d8 basalt_block:4a4a4e pine:b0683c birch:d6c28a acacia:a8512f jungle_wood:5a3d22 jungle_tree:43301c birch_tree:d9d3bd coalblock:222226 sand:dbcf9e sandstone:d2c58b snow:f5fafa ice:9bc3f0 packedice:7fa7e0 obsidian:1f1630 steelblock:c9ccd0 diamondblock:6ee7e0 cracked_white:dcdcd2 carved_dark_green:2f5a3a glass_magenta:d060c8 lightstone_gray_off:cfcfcf stair_concrete_concrete_violet:64209c slab_concrete_concrete_violet:64209c ladder:a8793a chest:8a5a2b";
+/* ====== BURAYA YENİ BLOKLARI EKLE ======
+   Biçim: blok_adi:renkhex  (boşlukla ayır). Renk yazmazsan adından otomatik bulunur.
+   Örnek: SEED_EXTRA="concrete_lime:70b919 gold_block:f9d23c quartz_block"  */
+const SEED_EXTRA="quartz:ebe5de quartz_block_pink:e1abba quartz_block_yellow:eecd84 quartz_block_green:acb684 quartz_block_violet:ae8cc0 quartz_block_black:8b8885 quartz_block_blue:9593ba quartz_block_grey:bab8b5 apple:c8a66a junglewood:a0724a cherry_blossom:e3b5ad glowstone:d8a95e stonebrickcracked:6e6e6e amethyst_lamp_off:8a62b8 sandstonebrick:d0c386 cherry_blossom_tree:4a2f3a quartz_pillar_pink:dea9b6 quartz_pillar_yellow:ebca7f quartz_pillar_green:a9b380 quartz_pillar_violet:ac8abc quartz_pillar_black:888581 quartz_pillar_blue:9290b6 quartz_pillar_grey:b8b6b1 quartz_pillar:e6e0d6 quartz_chiseled_pink:dda7b4 quartz_chiseled_grey:b6b4af quartz_chiseled_violet:aa88ba quartz_chiseled_blue:918eb4 quartz_chiseled_black:87837f quartz_chiseled:e3ddd3 quartz_chiseled_green:a7b17e quartz_chiseled_yellow:e9c87e brick_light:b4665a brick_dark:7a3a32 brick_color:a05a4a brick:96534a stair_concrete_concrete_red:a02722 stair_concrete_concrete_blue:2c2e8f stair_concrete_concrete_green:5e7c16 stair_concrete_concrete_dark_green:495b24 stair_concrete_concrete_yellow:f1af15 stair_concrete_concrete_pink:d5658f stair_concrete_concrete_dark_grey:3d4044 stair_concrete_concrete_grey:7f8283 stair_concrete_concrete_orange:e06100 stair_concrete_concrete_magenta:a9309f stair_concrete_concrete_cyan:157788 stair_concrete_concrete_brown:603c20 stair_concrete_concrete_white:d9dcdc stair_concrete_concrete_black:161619 slab_concrete_concrete_red:a02722 slab_concrete_concrete_blue:2c2e8f slab_concrete_concrete_green:5e7c16 slab_concrete_concrete_dark_green:495b24 slab_concrete_concrete_yellow:f1af15 slab_concrete_concrete_pink:d5658f slab_concrete_concrete_dark_grey:3d4044 slab_concrete_concrete_grey:7f8283 slab_concrete_concrete_orange:e06100 slab_concrete_concrete_magenta:a9309f slab_concrete_concrete_cyan:157788 slab_concrete_concrete_brown:603c20 slab_concrete_concrete_white:d9dcdc slab_concrete_concrete_black:161619 glass_red:bc6864 glass_blue:6b6db1 glass_pink:e293b1 glass_green:8ea35c glass_yellow:f5c75b glass_dark_green:808c66 glass_cyan:5ba0ac glass_grey:a5a8a8 glass_dark_grey:77797c glass_violet:9263ba glass_orange:e9904c glass_brown:907663 glass_black:5c5c5e glass_white:e4e6e6 glass:cfe8f0 lightstone_red_off:b3524e lightstone_blue_off:5658a5 lightstone_green_off:7e9645 lightstone_yellow_off:f4bf44 lightstone_grey_off:999b9c lightstone_dark_grey_off:646669 lightstone_black_off:454547 lightstone_white_off:e1e3e3 lightstone_pink_off:dd84a5 lightstone_brown_off:80634d lightstone_cyan_off:4492a0 lightstone_dark_green_off:6d7c50 lightstone_magenta_off:ba59b2 lightstone_orange_off:e68133 lightstone_violet_off:834db0 carved_cyan:126574 carved_black:131315 carved_white:b8bbbb carved_blue:25277a carved_pink:b5567a carved_violet:551b85 carved_magenta:902987 carved_dark_grey:34363a carved_dark_green:3e4d1f carved_green:506913 carved_grey:6c6e6f carved_yellow:cd9512 carved_orange:be5200 carved_brown:52331b carved_red:88211d sandstonecarved:cfc17f sandstonesmooth:dacd96 redsand:be6621 redsandstone:b4622a redsandstonesmooth:bd6a2c redsandstonecarved:ae5f2a brick_snow_inv:e8eeee cobble_inv:838383 sandstone_inv:d2c58b button_stone_off:7d7d7d lantern_with_handle_off:6b5a3a gravel_path:837f7e cobble_path:838383 wood_pedestal:8a6a3c stone_pedestal:7d7d7d moss_block:596d2c flower_bush_leaves:4a8a3a bar_flat:9a9a9a cave_vine_var_1:6a8a2a vine:4a7a2a ladder_ice:9bc3f0 ladder_pine_wood:b0683c grill_bar:5a5a5e blue_tile:2f6fb5 white_blue_tile:9fc3e6 white_tile:e4e6e6 apiary:c9a23a composter:barrel:7a5a34 campfire:c0562a chain_steel:8a8d92 chain_gold:f9d23c chain_copper:c26b4a hopper:4a4a4e gate_pine_wood:b0683c gate_birch_wood:d6c28a gate_wood:b8945f fence_ice:9bc3f0 fence_pine_wood:b0683c fence_birch_wood:d6c28a empty:cccccc lightstone_off:cfcfcf glueblock:d8d8a8 slimeblock:6fc15a ancient_portalstone:3a3550 acacia:a8512f stripped_wood:apple:c8a66a cherry_blossom:e3b5ad stripped_wood:junglewood:a0724a bamboo_wood:c8b255 dirt_with_swamp_grass:5a6a35 workbench_pine_wood:b0683c workbench_acacia_wood:a8512f workbench_birch_wood:d6c28a workbench:9a7040 hardened_clay:white:d1b2a1 hardened_clay:black:251710 hardened_clay:blue:4a3b5b hardened_clay:red:8f3d2e hardened_clay:green:4c522a hardened_clay:yellow:ba8524 hardened_clay:orange:a15325 hardened_clay:pink:a24e4e hardened_clay:magenta:95586c mushroom_caves:dirt:6b5040 dirt_with_grass:6f8f3a leaves:3c8a2a smoother_basalt:56565a autumn:acacia_bush_leaves:c07a2a autumn:acacia_leaves:c8782a apple_leaves:3f8a2e autumn:birch_leaves:d9a02a autumn:dirt_with_grass:8a7a3a palm_leaves:4a9a3a palm_tree:8a6a45 honeycomb_block:e0a23a acacia_bush_leaves:5a8a35 default:acacia_leaves:5f8f3a acacia_tree:6a5a4e default:birch_leaves:6a9a45 default:acacia_wood:a8512f birck_snow:e8eef0 dirt_with_dry_grass:a09a50 mossycobble:6d8052 pine_tree:4a3524 jungleleaves:2f7a2a pine_needles:2f5a35 pine_bush_needles:3a6a40 mandarin_bush_leaves:6a9a2a dragonhide_block_fire_green:3f7a3a dragonhide_block_fire_red:a02a22 dragonhide_block_ice_light:b9dff0 dragonhide_block_ice_silvver:a9b4c0 dragonhide_block_ice_slate:5a6a80 dragonhide_block_ice_white:e4eef2 dragonhide_block_fire:8a2a1a dragonhide_block_ice:7ab0d0 dragonhide_block_fire_gold:c8962a dragonhide_block_fire_brown:6a3a22 dragonhide_block_black:1e1e22 stonebrickmossy:6d7a60 stonebrickcarved:727272 cracked_red:a84034 cracked_blue:4a5aa0 cracked_green:5e7c3a cracked_dark_green:3f5a2f cracked_grey:8a8c8c cracked_dark_grey:505356 cracked_white:dcdcd2 cracked_black:2a2a2e cracked_brown:6a4a2e cracked_pink:d58aa5 cracked_yellow:d8b030 cracked_orange:d07a28 cracked_magenta:a8409f cracked_violet:7a3aa8 watermelon_fruit:5a8a3a pumpkin_fruit:c97a1a straw:d8b848 stone_scorched:5a4a44 stone_frozen:9ab8c8 dragonstone_bricks_ice:8ab0d0 dragonstone_bricks_fire:a04a2a terracotta_violet:7a5a8a terracotta_black:251710 terracotta_white:d1b2a1 terracotta_blue:4a3b5b terracotta_red:8f3d2e terracotta_pink:a24e4e terracotta_magenta:95586c terracotta_green:5a6a3a terracotta_grey:6a5a52 terracotta_yellow:ba8524 terracotta_dark_grey:3a2a24 terracotta_dark_green:3f4a22 terracotta_orange:a15325 terracotta_brown:4d3323";
+const SEED_OFF="button_stone_off lantern_with_handle_off gravel_path cobble_path wood_pedestal stone_pedestal bar_flat cave_vine_var_1 vine ladder_ice ladder_pine_wood grill_bar composter:barrel campfire chain_steel chain_gold chain_copper hopper gate_pine_wood gate_birch_wood gate_wood fence_ice fence_pine_wood fence_birch_wood empty";
+const SEEDV=4;
+const WRD=w=>new RegExp('(?:^|[^a-z])(?:'+w+')(?:[^a-z]|$)');
+const GW=[[WRD('dark_gray'),'3d4044'],[WRD('light_gray|silver'),'9d9d97'],[WRD('gray'),'7f8283'],[WRD('dark_green'),'495b24'],[WRD('dark_blue|navy'),'1f2a6b'],[WRD('light_blue|sky|aqua'),'3ab3da'],[WRD('lime'),'70b919'],[WRD('white'),'d9dcdc'],[WRD('black'),'161619'],[WRD('magenta'),'a9309f'],[WRD('violet'),'64209c'],[WRD('purple'),'792aac'],[WRD('pink'),'d5658f'],[WRD('orange'),'e06100'],[WRD('yellow'),'f1af15'],[WRD('gold'),'f9d23c'],[WRD('green'),'5e7c16'],[WRD('cyan|teal'),'157788'],[WRD('blue'),'2c2e8f'],[WRD('brown'),'603c20'],[WRD('red'),'a02722'],[WRD('tan|beige|cream'),'d6c28a']];
+function hsl2hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
+function guessColor(name){const n=String(name||'').toLowerCase().replace('minecraft:','').replace(/grey/g,'gray').trim();
+if(!n)return'#808080';
+for(const[r,h]of GW)if(r.test(n))return'#'+h;
+try{const h=mcColor(n);if(h)return h}catch(e){}
+let x=0;for(const ch of n)x=(x*31+ch.charCodeAt(0))>>>0;return hsl2hex(x%360,55,50)}
+const seed=()=>{const seen=new Set(),off=new Set(SEED_OFF.split(/\s+/));return(SEED+' '+SEED_EXTRA).split(/\s+/).filter(x=>x.length>2).map(x=>{const m=x.match(/^(.+):([0-9a-f]{6})$/i),n=m?m[1]:x;return{n,c:m?'#'+m[2]:guessColor(n),on:off.has(n)?0:1}}).filter(b=>!seen.has(b.n)&&seen.add(b.n))};
+let BL=LS.get('wb_blocks',null);if(!BL){BL=seed();LS.set('wb_blocks',BL);LS.set('wb_seedv',SEEDV)}
+if(LS.get('wb_seedv',0)<SEEDV){const h=new Set(BL.map(b=>b.n));seed().forEach(b=>{if(!h.has(b.n))BL.push(b)});LS.set('wb_blocks',BL);LS.set('wb_seedv',SEEDV)}
+const kind=n=>/^(stair|slab)_/.test(n)||n=='ladder'||n=='chest'?'o':'b';
+const colOf=n=>(BL.find(b=>b.n==n)||{}).c||'#999999';
+const sv=()=>{LS.set('wb_blocks',BL);rbl()};
+function rbl(){$('bt').innerHTML=BL.map((b,i)=>`<tr><td><input type="color" value="${b.c}" data-c="${i}"></td><td>${b.n}${kind(b.n)=='o'?' <span class="m">(özel)</span>':''}</td><td><label><input type="checkbox" data-o="${i}" ${b.on?'checked':''}> aktif</label></td><td><button data-d="${i}">Sil</button></td></tr>`).join('');
+$('dl').innerHTML=BL.map(b=>`<option value="${b.n}">`).join('')}
+$('bt').onchange=e=>{const t=e.target;if(t.dataset.c!=null)BL[t.dataset.c].c=t.value;if(t.dataset.o!=null)BL[t.dataset.o].on=t.checked?1:0;LS.set('wb_blocks',BL)};
+$('bt').onclick=e=>{const i=e.target.dataset.d;if(i!=null&&confirm(BL[i].n+' silinsin mi?')){BL.splice(i,1);sv()}};
+let bcT=false;$('bc').oninput=()=>{bcT=true};$('bn').oninput=()=>{if(!bcT)$('bc').value=guessColor($('bn').value)};
+$('ba').onclick=()=>{const n=$('bn').value.trim().toLowerCase().replace(/\s+/g,'_');if(!n)return;const c=bcT?$('bc').value:guessColor(n);const i=BL.findIndex(b=>b.n==n);if(i>=0)BL.splice(i,1);BL.unshift({n,c,on:1});$('bn').value='';bcT=false;$('bc').value='#808080';sv()};
+$('bs').onclick=()=>{const h=new Set(BL.map(b=>b.n));seed().forEach(b=>{if(!h.has(b.n))BL.push(b)});sv()};
+$('be').onclick=()=>$('bx').value=JSON.stringify(BL);
+$('bi').onclick=()=>{try{JSON.parse($('b
